@@ -26,7 +26,6 @@
     "concat-stream": "^2.0.0",
     "mocha": "^12.0.3",
     "nyc": "^18.0.0",
-    "rimraf": "^6.1.6",
     "sinon": "^22.1.0"
   },
   "overrides": {
@@ -35,11 +34,12 @@
   },
   "main": "index.js",
   "engines": {
-    "node": ">=6"
+    "node": ">=20"
   },
   "scripts": {
     "build-test": "make -f test/Makefile build-pureftpd",
     "test": "npm run build-test && make -f test/Makefile test-pureftpd",
+    "test:unit": "mocha -R spec -t 5000 test/security_test.js",
     "run-mocha": "nyc mocha -R spec -t 5000",
     "clean": "rm -rf reports",
     "check-format": "prettier --list-different ./lib/**"
