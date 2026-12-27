@@ -14,6 +14,45 @@
 A client FTP library for NodeJS that focuses on correctness, clarity and
 conciseness. It doesn't get in the way and plays nice with streaming APIs.
 
+## Security
+
+By default, jsftp uses plain FTP over TCP. Credentials (`USER`/`PASS`),
+commands, and file contents are sent in cleartext without integrity
+protection. Do not use the default transport for credentials or sensitive data
+over untrusted networks.
+
+The library does not implement explicit FTPS (`AUTH TLS`/`PBSZ`/`PROT P`) on
+the standard FTP port. If your server offers implicit FTPS (usually on port
+990) or you have a TLS tunnel, you can provide a TLS-backed socket through the
+`createSocket` option, which is used for both the control and passive data
+connections:
+
+```javascript
+const tls = require("tls");
+const jsftp = require("jsftp");
+
+const ftp = new jsftp({
+  host: "ftp.example.com",
+  port: 990,
+  user: "user",
+  pass: "1234",
+  createSocket: ({ port, host }, firstAction) =>
+    tls.connect(
+      {
+        port,
+        host,
+        servername: host,
+        rejectUnauthorized: true
+      },
+      firstAction
+    )
+});
+```
+
+Keep certificate verification enabled (`rejectUnauthorized: true` is the
+default for `tls.connect`). If you cannot use TLS, restrict FTP usage to
+trusted networks and use dedicated, low-privilege credentials.
+
 ## Starting it up
 
 ```javascript
