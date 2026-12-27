@@ -1,11 +1,17 @@
 {
   "name": "jsftp",
   "id": "jsftp",
-  "version": "2.1.3",
+  "version": "3.0.0",
   "description": "A sane FTP client implementation for NodeJS",
-  "keywords": ["ftp", "protocol", "files", "server", "client", "async"],
-  "author":
-    "Sergi Mansilla <sergi.mansilla@gmail.com> (https://sergimansilla.com)",
+  "keywords": [
+    "ftp",
+    "protocol",
+    "files",
+    "server",
+    "client",
+    "async"
+  ],
+  "author": "Sergi Mansilla <sergi.mansilla@gmail.com> (https://sergimansilla.com)",
   "homepage": "https://github.com/sergi/jsftp",
   "repository": {
     "type": "git",
