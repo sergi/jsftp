@@ -181,11 +181,20 @@ Contains the system identification string for the remote FTP server.
 #### Ftp.raw(command, [...args], callback)
 
 With the `raw` method you can send any FTP command to the server. The method
-accepts a callback with the signature `err, data`, in which `err` is the error
-response coming from the server (usually a 4xx or 5xx error code) and the data
-is an object that contains two properties: `code` and `text`. `code` is an
-integer indicating the response code of the response and `text` is the response
-string itself.
+accepts a callback with the signature `err, data`. When the server returns an
+FTP error (usually a 4xx or 5xx response code), `err` is an `Error` instance
+with `err.code` set to the numeric FTP reply code and `err.response` set to
+`{ code, text }`. On success, `data` is an object with `code` (integer) and
+`text` (response string).
+
+### Errors
+
+All callbacks pass standard `Error` instances on failure. For FTP protocol
+errors, `err.code` contains the numeric FTP reply code (e.g. `550`, `426`,
+`451`) and `err.response` contains `{ code, text }`. For local resource limits
+and timeouts, `err.code` is `"EFBIG"` (when `maxListingSize` or
+`maxResponseSize` is exceeded) or `"ETIMEDOUT"` (when `timeout` or
+`transferTimeout` is exceeded).
 
 #### Ftp.auth(username, password, callback)
 
@@ -264,13 +273,15 @@ ftp.get("remote/file.txt", "local/file.txt", err => {
 
 #### Ftp.put(source, remotePath, callback)
 
-Uploads a file to `filePath`. It accepts a string with the local path for the
-file, a `Buffer`, or a Readable stream as a `source` parameter.
+Uploads a file to `remotePath`. It accepts a string with the local path for the
+file, a `Buffer`, or a Readable stream as a `source` parameter. The callback
+receives `(err, res)` where `err` is `null` on success and `res` is the server's
+final completion response (`{ code, text }`).
 
 ```javascript
-ftp.put(buffer, "path/to/remote/file.txt", err => {
+ftp.put(buffer, "path/to/remote/file.txt", (err, res) => {
   if (!err) {
-    console.log("File transferred successfully!");
+    console.log("File transferred successfully!", res.text);
   }
 });
 ```

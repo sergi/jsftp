@@ -17,7 +17,6 @@ var sinon = require("sinon");
 var EventEmitter = require("events").EventEmitter;
 // var rimraf = require("rimraf");
 var concat = require("concat-stream");
-var unorm = require("unorm");
 
 const USER = "bob";
 const PASSWORD = "test";
@@ -355,7 +354,7 @@ describe("jsftp test suite", function() {
       var filePath = "./fixtures/file_ftp_test.txt";
       Fs.readFile(__filename, "binary", function(err, data) {
         assert.ok(!err);
-        var buffer = new Buffer(data, "binary");
+        var buffer = Buffer.from(data, "binary");
         ftp.put(buffer, filePath, function(hadError) {
           assert.ok(!hadError);
 
@@ -539,7 +538,7 @@ describe("jsftp test suite", function() {
       var remotePath = "./fixtures/bigfile.test";
       var localPath = getLocalFixturesPath("bigfile.test");
       var data = new Array(1 * 1024 * 1024).join("x");
-      var buffer = new Buffer(data, "binary");
+      var buffer = Buffer.from(data, "binary");
 
       Fs.writeFileSync(localPath, buffer);
 
@@ -771,12 +770,12 @@ describe("jsftp test suite", function() {
   });
 
   it("test listing a folder containing special UTF characters", function(next) {
-    var dirName = unorm.nfc("_éàèùâêûô_");
+    var dirName = "_éàèùâêûô_".normalize("NFC");
     var newDir = Path.join(remoteCWD, dirName);
     ftp.raw("mkd", newDir, (err, res) => {
       assert.ok(!err, err);
       assert.equal(res.code, 257);
-      assert.ok(unorm.nfc(res.text).indexOf(dirName) !== -1);
+      assert.ok(res.text.normalize("NFC").indexOf(dirName) !== -1);
       ftp.raw("rmd", newDir, (err, res) => {
         assert.ifError(err);
         next();

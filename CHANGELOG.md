@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.1.0 (2026-12-27)
+
+### Improvements
+
+- **Upgraded `ftp-response-parser` to `^2.0.0`:** Uses native Node.js `stream.Transform` and built-in `maxSize` bounding, removing `BoundedResponseParser` and `readable-stream@1`, and fixing RFC 959 multiline responses containing embedded non-matching reply codes.
+- **Reduced runtime dependencies:** Removed `unorm` (replaced with native `String.prototype.normalize("NFC")`) and `stream-combiner` (replaced with direct `socket.pipe(resParser)`).
+- **Consistent `Error` objects:** All FTP protocol error callbacks now return `Error` instances with `err.code` and `err.response = { code, text }`, including empty-listing `451` errors from `list()`.
+- **Package & test cleanup:** Replaced `.npmignore` with `files` in `package.json`, removed the nonstandard `"id"` field, normalized `repository.url`, replaced deprecated `new Buffer()` calls in tests with `Buffer.from()`, and updated `README.md` with error shape and `put()` callback docs.
+
 ## 3.0.0 (2026-12-27)
 
 ### Security Fixes

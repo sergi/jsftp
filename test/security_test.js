@@ -715,4 +715,107 @@ describe("jsftp security & transfer tests", function() {
       assert.ok(joined.indexOf("acct [REDACTED]") !== -1);
     });
   });
+
+  describe("Consistent Error objects and native parser integration", function() {
+    it("returns an Error instance with code and response for FTP errors and empty listings", async function() {
+      mockServer = await createMockFtpServer({
+        CWD({ control }) {
+          control.write("550 Directory not found\r\n");
+        },
+        LIST({ control }) {
+          control.write("150 Listing\r\n");
+          mockServer.withPassiveSocket(psock => {
+            psock.end();
+            control.write("226 Empty listing\r\n");
+          });
+        }
+      });
+
+      ftp = new Ftp({
+        host: "127.0.0.1",
+        port: mockServer.port,
+        user: "alice",
+        pass: "secret"
+      });
+      await new Promise((resolve, reject) => {
+        ftp.auth("alice", "secret", err => (err ? reject(err) : resolve()));
+      });
+
+      const cwdErr = await new Promise(resolve =>
+        ftp.raw("cwd", "/missing", resolve)
+      );
+      assert.ok(cwdErr instanceof Error);
+      assert.strictEqual(cwdErr.code, 550);
+      assert.deepStrictEqual(cwdErr.response, {
+        code: 550,
+        text: "550 Directory not found"
+      });
+
+      const listErr = await new Promise(resolve => ftp.list("empty", resolve));
+      assert.ok(listErr instanceof Error);
+      assert.strictEqual(listErr.code, 451);
+      assert.strictEqual(listErr.response.code, 451);
+      assert.ok(listErr.response.text.indexOf("empty") !== -1);
+    });
+
+    it("handles RFC 959 multiline responses containing embedded non-matching reply codes", async function() {
+      mockServer = await createMockFtpServer({
+        STAT({ control }) {
+          control.write(
+            "211-Status:\r\n" +
+              "500 continuation line that looks like an error\r\n" +
+              "211 End of status\r\n"
+          );
+        }
+      });
+
+      ftp = new Ftp({
+        host: "127.0.0.1",
+        port: mockServer.port,
+        user: "alice",
+        pass: "secret"
+      });
+      await new Promise((resolve, reject) => {
+        ftp.auth("alice", "secret", err => (err ? reject(err) : resolve()));
+      });
+
+      const res = await new Promise((resolve, reject) => {
+        ftp.raw("stat", (err, data) => (err ? reject(err) : resolve(data)));
+      });
+      assert.strictEqual(res.code, 211);
+      assert.ok(res.text.indexOf("500 continuation line") !== -1);
+    });
+
+    it("normalizes ls() filenames to UTF-8 NFC without unorm", async function() {
+      const nfdName = "cafe\u0301.txt"; // e + combining acute accent
+      mockServer = await createMockFtpServer({
+        LIST({ control }) {
+          control.write("150 Listing\r\n");
+          mockServer.withPassiveSocket(psock => {
+            psock.end(
+              `-rw-r--r-- 1 user group 12 Jan 01 00:00 ${nfdName}\r\n`
+            );
+            control.write("226 Done\r\n");
+          });
+        }
+      });
+
+      ftp = new Ftp({
+        host: "127.0.0.1",
+        port: mockServer.port,
+        user: "alice",
+        pass: "secret",
+        useList: true
+      });
+      await new Promise((resolve, reject) => {
+        ftp.auth("alice", "secret", err => (err ? reject(err) : resolve()));
+      });
+
+      const files = await new Promise((resolve, reject) => {
+        ftp.ls(".", (err, res) => (err ? reject(err) : resolve(res)));
+      });
+      assert.strictEqual(files.length, 1);
+      assert.strictEqual(files[0].name, "caf\u00e9.txt");
+    });
+  });
 });
