@@ -104,7 +104,7 @@ describe("jsftp test suite", function() {
     });
 
     afterEach(() => {
-      Net.createConnection.reset();
+      Net.createConnection.resetHistory();
     });
 
     after(() => {

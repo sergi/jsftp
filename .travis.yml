@@ -1,17 +1,14 @@
-sudo: required
-
 language: node_js
 
 services:
   - docker
 
 node_js:
-    - "6"
-    - "8"
-    - "9"
+  - "20"
+  - "22"
 
-before_script:
-    - npm install --dev
+install:
+  - npm ci
 
 script:
-    - npm run test
+  - npm run test
