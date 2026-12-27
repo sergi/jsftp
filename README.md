@@ -118,6 +118,10 @@ Ftp.raw("mkd", "/new_dir", (err, data) => {
   createSocket: ({port, host}, firstAction) => {
     return net.createConnection({port, host}, firstAction);
   }, // function that creates the socket, default uses net.createConnection
+  timeout: 10 * 60 * 1000, // passive socket idle timeout in ms
+  transferTimeout: 10 * 60 * 1000, // maximum passive transfer duration in ms
+  maxListingSize: 16 * 1024 * 1024, // maximum listing size buffered by list()
+  maxResponseSize: 16 * 1024 * 1024 // maximum single control response size
 }
 ```
 
