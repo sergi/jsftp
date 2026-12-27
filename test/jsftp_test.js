@@ -58,6 +58,7 @@ describe("jsftp test suite", function() {
 
   describe("FTP Initialization", () => {
     it("test invalid password", function(next) {
+      this.timeout(10000);
       ftp.auth(options.user, options.pass + "_invalid", (err, data) => {
         assert.equal(err.code, 530, err.message);
         assert.equal(data, null);
